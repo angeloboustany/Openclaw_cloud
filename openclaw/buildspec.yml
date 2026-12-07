@@ -1,0 +1,35 @@
+version: 0.2
+
+# This buildspec is used by the AgarthaBuild CodeBuild project.
+# CodeBuild pulls this archive from S3, builds the Docker image,
+# and pushes it directly to ECR, all within AWS (no local upload needed).
+#
+# To trigger a build:
+#   ./scripts/build.sh          (packages openclaw/ and starts the build)
+#   or manually:
+#   aws codebuild start-build --project-name agartha-openclaw-build
+
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Amazon ECR...
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION
+          | docker login --username AWS --password-stdin
+          $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+
+  build:
+    commands:
+      - echo Build started on `date`
+      - docker build -t $ECR_REPO_URI:$IMAGE_TAG .
+
+  post_build:
+    commands:
+      - echo Pushing image to ECR...
+      - docker push $ECR_REPO_URI:$IMAGE_TAG
+      - echo Image pushed. Forcing ECS redeployment...
+      - aws ecs update-service
+          --cluster agartha-openclaw
+          --service agartha-openclaw
+          --force-new-deployment
+          --desired-count 1
+      - echo Done.

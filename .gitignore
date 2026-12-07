@@ -1,0 +1,34 @@
+# IDE workspace artifacts
+.vscode/
+.idea/
+
+# AWS CDK build output and account-specific context
+cdk.out/
+cdk.context.json
+*.cdk.staging/
+
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+openclaw/auth-profiles.json
+
+# Build archives
+*.zip
+
+# Python caches and environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+.coverage
+htmlcov/
+
+# OS files
+.DS_Store
+Thumbs.db

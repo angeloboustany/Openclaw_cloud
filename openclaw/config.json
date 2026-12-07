@@ -1,0 +1,29 @@
+{
+  "name": "Agartha",
+  "gateway": {
+    "port": 18789
+  },
+  "llm": {
+    "model": "anthropic/${OPENCLAW_MODEL}",
+    "apiKey": "${ANTHROPIC_API_KEY}"
+  },
+  "channels": {
+    "telegram": {
+      "enabled": true,
+      "token": "${TELEGRAM_BOT_TOKEN}",
+      "mode": "polling"
+    },
+    "slack": {
+      "enabled": false,
+      "token": "${SLACK_BOT_TOKEN}",
+      "signingSecret": "${SLACK_SIGNING_SECRET}"
+    }
+  },
+  "memory": {
+    "enabled": true,
+    "provider": "file"
+  },
+  "skills": {
+    "directory": "./skills"
+  }
+}

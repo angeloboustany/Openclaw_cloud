@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agartha Intelligence Platform - OpenClaw Cloud Interactive Operations Console</title>
+  <meta name="description" content="Interactive local demonstration of the Agartha Intelligence Platform and OpenClaw Agent: Knowledge Graph, SQS/Lambda Pipeline Runner, and Live Alert Operations.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Top System Header -->
+    <header class="top-nav" id="top-navigation">
+      <div class="brand">
+        <div class="brand-badge">
+          <span class="pulse-indicator"></span>
+          <span class="brand-codename">AGARTHA</span>
+        </div>
+        <div class="brand-info">
+          <h1 class="platform-title">OpenClaw Cloud Intelligence Operations Console</h1>
+          <span class="platform-subtitle">Autonomous Intel Ingestion, Neptune Knowledge Graph & Operator Assistant</span>
+        </div>
+      </div>
+
+      <!-- Live AWS System Simulation Telemetry -->
+      <div class="telemetry-bar" id="telemetry-bar">
+        <div class="telemetry-chip" title="Simulated AWS Region">
+          <span class="chip-label">REGION</span>
+          <span class="chip-val">us-east-1 (VPC)</span>
+        </div>
+        <div class="telemetry-chip" title="OpenClaw ECS Fargate Status">
+          <span class="chip-label">OPENCLAW ECS</span>
+          <span class="chip-val status-online">● ACTIVE</span>
+        </div>
+        <div class="telemetry-chip" title="Neptune Serverless Status">
+          <span class="chip-label">NEPTUNE GRAPH</span>
+          <span class="chip-val" id="telemetry-graph-stats">9 Nodes / 11 Edges</span>
+        </div>
+        <div class="telemetry-chip" title="Active Priority Alerts">
+          <span class="chip-label">PRIORITY ALERTS</span>
+          <span class="chip-val status-alert" id="telemetry-alert-count">1 🔴 High</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Navigation Bar -->
+    <nav class="sub-nav" aria-label="Operations Navigation">
+      <div class="nav-tabs" role="tablist">
+        <button class="nav-tab active" id="tab-btn-agent" role="tab" aria-selected="true" aria-controls="view-agent">
+          <span class="tab-icon">🤖</span> OpenClaw Agent
+        </button>
+        <button class="nav-tab" id="tab-btn-graph" role="tab" aria-selected="false" aria-controls="view-graph">
+          <span class="tab-icon">🕸️</span> Neptune Knowledge Graph
+        </button>
+        <button class="nav-tab" id="tab-btn-pipeline" role="tab" aria-selected="false" aria-controls="view-pipeline">
+          <span class="tab-icon">⚡</span> Pipeline Live Runner
+        </button>
+        <button class="nav-tab" id="tab-btn-alerts" role="tab" aria-selected="false" aria-controls="view-alerts">
+          <span class="tab-icon">🚨</span> Alerts & Operations
+        </button>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-secondary btn-sm" id="btn-refresh-data" title="Sync live state from local backend">
+          <span class="btn-icon">↻</span> Sync State
+        </button>
+        <button class="btn btn-primary btn-sm" id="btn-quick-ingest" title="Open Quick Ingest Drawer">
+          <span class="btn-icon">+</span> Ingest Intel
+        </button>
+      </div>
+    </nav>
+
+    <!-- Primary Workspace Views -->
+    <main class="main-content" id="main-content-area">
+
+      <!-- VIEW 1: OpenClaw Agent Assistant -->
+      <section class="tab-pane active" id="view-agent" role="tabpanel" aria-labelledby="tab-btn-agent">
+        <div class="agent-grid">
+          <!-- Chat Panel -->
+          <div class="card chat-card">
+            <div class="card-header">
+              <div class="header-left">
+                <div class="avatar-badge">🦅</div>
+                <div>
+                  <h2 class="card-title">Agartha Intelligence Agent</h2>
+                  <span class="card-subtitle">ECS Fargate Container • OpenClaw Gateway :18789 • SOUL.md Analyst Persona</span>
+                </div>
+              </div>
+              <div class="agent-status-tag">
+                <span class="status-dot"></span> COGNITO JWT VERIFIED
+              </div>
+            </div>
+
+            <!-- Messages Stream -->
+            <div class="chat-messages" id="chat-messages-container">
+              <div class="msg msg-agent">
+                <div class="msg-avatar">🦅</div>
+                <div class="msg-content">
+                  <div class="msg-meta">
+                    <span class="agent-name">Agartha Agent</span>
+                    <span class="msg-time">System Ready</span>
+                  </div>
+                  <div class="msg-body">
+                    <p><strong>[Agartha Intelligence Analyst | OpenClaw Gateway]</strong></p>
+                    <p>Autonomous intelligence platform online. All backend components operational:</p>
+                    <ul>
+                      <li><strong>Neptune Serverless:</strong> Property graph active with tracked threat actors, logistics hubs, and C2 nodes.</li>
+                      <li><strong>OpenSearch Serverless:</strong> Vector embeddings & semantic recall primed.</li>
+                      <li><strong>EventBridge & SNS:</strong> Priority alert routing active.</li>
+                    </ul>
+                    <p>Enter natural language commands below or use one of the quick scenario prompts to query intelligence or execute playbooks.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Suggested Quick Prompts -->
+            <div class="quick-prompts-bar">
+              <span class="prompt-hint">Suggested commands:</span>
+              <button type="button" class="chip-prompt" data-query="What do we know about Viktor Vance?">What do we know about Viktor Vance?</button>
+              <button type="button" class="chip-prompt" data-query="How is Viktor Vance connected to Titan Logistics?">How is Viktor Vance connected to Titan Logistics?</button>
+              <button type="button" class="chip-prompt" data-query="Show high-priority alerts and recommendations">Show high-priority alerts</button>
+              <button type="button" class="chip-prompt" data-query="Run playbook: Isolate infected endpoint and sever C2">Run playbook: Isolate infected endpoint</button>
+              <button type="button" class="chip-prompt" data-query="Check pipeline and feed status">Check pipeline status</button>
+            </div>
+
+            <!-- Chat Input Form -->
+            <form class="chat-input-bar" id="agent-chat-form">
+              <input type="text" id="agent-chat-input" class="chat-input" placeholder="Ask intelligence analyst (e.g. 'Tell me about Apex Cyber Syndicate' or 'Run playbook...')" autocomplete="off" required>
+              <button type="submit" class="btn btn-primary" id="btn-send-chat">
+                <span>Send</span> ➔
+              </button>
+            </form>
+          </div>
+
+          <!-- Side Intelligence Briefing Panel -->
+          <div class="side-panel">
+            <!-- Active Persona & Policy -->
+            <div class="card card-sm">
+              <div class="card-header-compact">
+                <h3 class="panel-section-title">Agent Spec (SOUL.md)</h3>
+                <span class="badge badge-cyan">v1.2 Policy</span>
+              </div>
+              <ul class="dossier-list">
+                <li><strong>Tone:</strong> Concise, factual, structured, intelligence-analyst style.</li>
+                <li><strong>Format:</strong> Bulleted findings, &lt;300 words, severity icons (🔴, 🟡, 🟢).</li>
+                <li><strong>Safety:</strong> No raw secrets exposure; confirm destructive actions.</li>
+                <li><strong>Auth:</strong> OpenClaw JWT Bearer token validated at API Gateway.</li>
+              </ul>
+            </div>
+
+            <!-- Active Watchlists -->
+            <div class="card card-sm">
+              <div class="card-header-compact">
+                <h3 class="panel-section-title">Active Watch Conditions</h3>
+                <span class="badge badge-emerald">3 Active</span>
+              </div>
+              <div class="watchlists-list" id="agent-watchlists-container">
+                <div class="watchlist-item">
+                  <div class="wl-header">
+                    <span class="wl-name">Apex Cyber Syndicate Tracking</span>
+                    <span class="badge badge-red">HIGH</span>
+                  </div>
+                  <div class="wl-terms">Terms: Apex Cyber Syndicate, ACS, APT-77, ShadowMesh</div>
+                </div>
+                <div class="watchlist-item">
+                  <div class="wl-header">
+                    <span class="wl-name">Quantum Key Exfiltration</span>
+                    <span class="badge badge-red">HIGH</span>
+                  </div>
+                  <div class="wl-terms">Terms: Quantum Key Gateway, QKG, Elena Rostova</div>
+                </div>
+                <div class="watchlist-item">
+                  <div class="wl-header">
+                    <span class="wl-name">Port of Rotterdam Critical Logistics</span>
+                    <span class="badge badge-amber">MEDIUM</span>
+                  </div>
+                  <div class="wl-terms">Terms: Titan Logistics, Rotterdam, Berth 12</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Intel Feed Stream -->
+            <div class="card card-sm">
+              <div class="card-header-compact">
+                <h3 class="panel-section-title">Live Intel Ingest Stream</h3>
+                <span class="badge badge-cyan">S3 / DynamoDB</span>
+              </div>
+              <div class="intel-stream" id="recent-intel-stream">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: Neptune Knowledge Graph Visualizer -->
+      <section class="tab-pane" id="view-graph" role="tabpanel" aria-labelledby="tab-btn-graph">
+        <div class="graph-layout">
+          <!-- Canvas Area -->
+          <div class="card graph-canvas-card">
+            <div class="graph-toolbar">
+              <div class="toolbar-group">
+                <span class="toolbar-label">Graph Traversal:</span>
+                <input type="text" id="graph-search-input" class="search-input" placeholder="Search entity or alias...">
+                <button class="btn btn-secondary btn-xs" id="btn-graph-reset">Reset View</button>
+              </div>
+
+              <div class="toolbar-legend">
+                <span class="legend-item"><span class="legend-dot dot-person"></span> Person</span>
+                <span class="legend-item"><span class="legend-dot dot-org"></span> Threat Org / Entity</span>
+                <span class="legend-item"><span class="legend-dot dot-asset"></span> Asset / C2</span>
+                <span class="legend-item"><span class="legend-dot dot-location"></span> Location</span>
+                <span class="legend-item"><span class="legend-dot dot-event"></span> Operation</span>
+              </div>
+            </div>
+
+            <!-- Interactive HTML5 Canvas -->
+            <div class="canvas-wrapper" id="canvas-container">
+              <canvas id="neptune-canvas" width="1200" height="700"></canvas>
+              <div class="canvas-watermark">AMAZON NEPTUNE SERVERLESS • GREMLIN PROPERTY GRAPH</div>
+              <div class="canvas-controls">
+                <button class="btn-ctrl" id="btn-zoom-in" title="Zoom In">+</button>
+                <button class="btn-ctrl" id="btn-zoom-out" title="Zoom Out">−</button>
+                <button class="btn-ctrl" id="btn-recenter" title="Recenter">⊙</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Entity Dossier Drawer -->
+          <div class="card entity-dossier-card" id="entity-dossier-panel">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" id="dossier-entity-name">Select an Entity</h3>
+                <span class="card-subtitle" id="dossier-entity-type">Click any node on the graph to inspect dossier</span>
+              </div>
+              <span class="badge" id="dossier-confidence-badge">Confidence: --</span>
+            </div>
+
+            <div class="dossier-body" id="dossier-content-area">
+              <p class="empty-state-text">Click on any node in the Neptune graph above to see full intelligence records, aliases, source telemetry, and connected entities.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Pipeline Live Runner -->
+      <section class="tab-pane" id="view-pipeline" role="tabpanel" aria-labelledby="tab-btn-pipeline">
+        <div class="pipeline-grid">
+          <!-- Input Form & Pre-packaged Samples -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Simulate Ingestion & Processing</h2>
+                <span class="card-subtitle">Submit OSINT, telemetry or webhook bulletins to run the AWS Lambda pipeline</span>
+              </div>
+              <span class="badge badge-cyan">SQS FIFO + Lambda</span>
+            </div>
+
+            <div class="samples-selector">
+              <label class="input-label">Load Pre-Packaged Incident Bulletin:</label>
+              <div class="samples-buttons" id="sample-bulletins-buttons">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+
+            <form id="pipeline-ingest-form" class="pipeline-form">
+              <div class="form-group">
+                <label for="ingest-title" class="input-label">Bulletin Title</label>
+                <input type="text" id="ingest-title" class="form-control" placeholder="e.g. Flash Advisory: Unauthorized C2 Node..." required>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group col-half">
+                  <label for="ingest-source" class="input-label">Source URL / Feed ID</label>
+                  <input type="text" id="ingest-source" class="form-control" value="https://threatstream.global/advisory/2026-9" required>
+                </div>
+                <div class="form-group col-half">
+                  <label for="ingest-feed-type" class="input-label">Feed Ingestion Protocol</label>
+                  <select id="ingest-feed-type" class="form-control">
+                    <option value="feed-osint-cyber">RSS/Atom Feed Poller (feed-osint-cyber)</option>
+                    <option value="feed-ics-telemetry">SCADA/ICS Telemetry Webhook</option>
+                    <option value="feed-fin-watchlist">FinCEN Regulatory Feed</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="ingest-body" class="input-label">Raw Intel Content / Narrative</label>
+                <textarea id="ingest-body" class="form-control text-area" rows="4" placeholder="Enter intelligence text containing entities, indicators, or telemetry..." required></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block" id="btn-run-pipeline">
+                <span class="btn-icon">⚡</span> Execute 6-Stage Ingestion Pipeline
+              </button>
+            </form>
+          </div>
+
+          <!-- Pipeline Visual Stage Execution -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Live Pipeline Execution Stages</h2>
+                <span class="card-subtitle">Real-time status of asynchronous Lambda & SQS processing steps</span>
+              </div>
+              <span class="badge" id="pipeline-exec-status">IDLE</span>
+            </div>
+
+            <div class="pipeline-stepper" id="pipeline-stepper-container">
+              <!-- Stage 1 -->
+              <div class="step-card" id="step-card-1">
+                <div class="step-badge">1</div>
+                <div class="step-info">
+                  <div class="step-title">Stage 1: SQS Ingestion Queue</div>
+                  <div class="step-desc" id="step-desc-1">Awaiting payload arrival at SQS FIFO ingestion queue...</div>
+                </div>
+                <div class="step-status" id="step-status-1">⚪ WAITING</div>
+              </div>
+
+              <!-- Stage 2 -->
+              <div class="step-card" id="step-card-2">
+                <div class="step-badge">2</div>
+                <div class="step-info">
+                  <div class="step-title">Stage 2: Content Hash & Deduplication</div>
+                  <div class="step-desc" id="step-desc-2">SHA256 content signature generation & duplicate check...</div>
+                </div>
+                <div class="step-status" id="step-status-2">⚪ WAITING</div>
+              </div>
+
+              <!-- Stage 3 -->
+              <div class="step-card" id="step-card-3">
+                <div class="step-badge">3</div>
+                <div class="step-info">
+                  <div class="step-title">Stage 3: Relevance Scoring & Classification</div>
+                  <div class="step-desc" id="step-desc-3">Heuristic & keyword scoring against threshold (&gt;0.70)...</div>
+                </div>
+                <div class="step-status" id="step-status-3">⚪ WAITING</div>
+              </div>
+
+              <!-- Stage 4 -->
+              <div class="step-card" id="step-card-4">
+                <div class="step-badge">4</div>
+                <div class="step-info">
+                  <div class="step-title">Stage 4: NLP Named Entity & Relation Extraction</div>
+                  <div class="step-desc" id="step-desc-4">AWS Bedrock Titan / Claude model entity extraction (NER)...</div>
+                </div>
+                <div class="step-status" id="step-status-4">⚪ WAITING</div>
+              </div>
+
+              <!-- Stage 5 -->
+              <div class="step-card" id="step-card-5">
+                <div class="step-badge">5</div>
+                <div class="step-info">
+                  <div class="step-title">Stage 5: Neptune Graph & OpenSearch Vector Store</div>
+                  <div class="step-desc" id="step-desc-5">Gremlin property graph upsert & 1536-dim embedding indexing...</div>
+                </div>
+                <div class="step-status" id="step-status-5">⚪ WAITING</div>
+              </div>
+
+              <!-- Stage 6 -->
+              <div class="step-card" id="step-card-6">
+                <div class="step-badge">6</div>
+                <div class="step-info">
+                  <div class="step-title">Stage 6: Watchlist Rule Matching & Alert Dispatch</div>
+                  <div class="step-desc" id="step-desc-6">EventBridge rule evaluation & SNS notification broadcast...</div>
+                </div>
+                <div class="step-status" id="step-status-6">⚪ WAITING</div>
+              </div>
+            </div>
+
+            <!-- Ingestion Results Display -->
+            <div class="ingestion-result-box" id="ingestion-result-panel" style="display: none;">
+              <h3 class="panel-section-title">Extraction & Linking Output</h3>
+              <div class="result-details" id="ingest-output-details"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: Alerts & Operations -->
+      <section class="tab-pane" id="view-alerts" role="tabpanel" aria-labelledby="tab-btn-alerts">
+        <div class="alerts-layout">
+          <!-- Active Alerts Card -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Priority Threat & Watchlist Alerts</h2>
+                <span class="card-subtitle">Real-time alert queue dispatched by EventBridge & SNS to the operator</span>
+              </div>
+              <span class="badge badge-red" id="alert-summary-badge">3 Total</span>
+            </div>
+
+            <div class="alerts-list" id="alerts-table-container">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Playbook Execution Panel -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Incident Response Playbooks</h2>
+                <span class="card-subtitle">Automated remediation playbooks executed via AWS Lambda orchestrator</span>
+              </div>
+              <span class="badge badge-emerald">Ready</span>
+            </div>
+
+            <div class="playbooks-grid">
+              <div class="playbook-box">
+                <div class="pb-header">
+                  <span class="pb-title">Isolate Endpoint & Sever C2 Beaconing</span>
+                  <span class="badge badge-red">CRITICAL</span>
+                </div>
+                <p class="pb-desc">Contain compromised host at perimeter firewall, block outbound C2 IPs, and revoke active Cognito sessions.</p>
+                <button class="btn btn-secondary btn-sm" onclick="triggerPlaybook('Isolate Endpoint & Sever C2 Beaconing')">
+                  Execute Playbook
+                </button>
+              </div>
+
+              <div class="playbook-box">
+                <div class="pb-header">
+                  <span class="pb-title">Multi-Hop Entity Dossier Synthesis</span>
+                  <span class="badge badge-cyan">INTEL</span>
+                </div>
+                <p class="pb-desc">Traverse Neptune graph up to 3 hops and generate a comprehensive cryptographic & operational dossier.</p>
+                <button class="btn btn-secondary btn-sm" onclick="triggerPlaybook('Multi-Hop Entity Dossier Synthesis')">
+                  Execute Playbook
+                </button>
+              </div>
+
+              <div class="playbook-box">
+                <div class="pb-header">
+                  <span class="pb-title">Emergency Credential Flush & Key Rotation</span>
+                  <span class="badge badge-amber">SECURITY</span>
+                </div>
+                <p class="pb-desc">Invalidate Secrets Manager keys and rotate JWT signing certificates across all API Gateway authorizers.</p>
+                <button class="btn btn-secondary btn-sm" onclick="triggerPlaybook('Emergency Credential Flush & Key Rotation')">
+                  Execute Playbook
+                </button>
+              </div>
+            </div>
+
+            <!-- Platform Audit Log -->
+            <div class="audit-section">
+              <h3 class="panel-section-title">Platform Audit & EventBridge Dispatch Log</h3>
+              <div class="audit-log-terminal" id="audit-log-container">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
